@@ -9,6 +9,7 @@ import { renderObyektivkaForm, renderObyektivkaPreviewHtml } from './docs/obyekt
 import { renderTarjimaiHolForm, renderTarjimaiHolPreviewHtml } from './docs/tarjimaiHol.js';
 import { renderResumeForm, renderResumePreviewHtml } from './docs/resume.js';
 import { exportDocument } from './export/exportManager.js';
+import { showToast, openModal, closeModal } from './uiHelpers.js';
 
 function getDocCards(lang) {
   const tr = t(lang);
@@ -48,30 +49,6 @@ function getDocCards(lang) {
   ];
 }
 
-export function showToast(message) {
-  const container = document.getElementById('toastContainer');
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = message;
-  container.appendChild(el);
-  setTimeout(() => {
-    el.remove();
-  }, 2800);
-}
-
-export function openModal({ title, bodyHtml, footerHtml }) {
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalBody').innerHTML = bodyHtml;
-  document.getElementById('modalFooter').innerHTML = footerHtml || '';
-  document.getElementById('modalBackdrop').classList.remove('hidden');
-}
-
-export function closeModal() {
-  document.getElementById('modalBackdrop').classList.add('hidden');
-  document.getElementById('modalBody').innerHTML = '';
-  document.getElementById('modalFooter').innerHTML = '';
-}
-
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   saveTheme(theme);
@@ -91,7 +68,9 @@ function renderHeaderAndBanners() {
   document.getElementById('homePrivacyNote').textContent = tr.privacyNote;
   document.getElementById('homeDemoBtn').textContent = tr.demoBtn;
   document.getElementById('homeProgressBtn').textContent = tr.progressBtn;
-  document.getElementById('autosaveStatus').textContent = tr.saved;
+  document.getElementById('autosaveStatus').textContent = navigator.onLine
+    ? tr.saved
+    : `${tr.saved} • Offline`;
 
   // Privacy button & shared PC banner
   const privacyBtn = document.getElementById('privacyModeBtn');

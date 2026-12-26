@@ -1,5 +1,5 @@
 import { isTelegramWebView, canShareFiles } from '../env.js';
-import { openModal, closeModal, showToast } from '../main.js';
+import { openModal, closeModal, showToast } from '../uiHelpers.js';
 
 function buildFileSlug(state, ext) {
   const docType = state.ui.activeDoc || 'hujjat';

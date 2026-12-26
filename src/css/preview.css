@@ -368,3 +368,70 @@
   background-color: #ffffff;
   color: #09090b;
 }
+
+/* Pagination & Row-split protection for long 2-3 page documents */
+.oby-table tr,
+.oby-work-row,
+.oby-field-block,
+.res-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.oby-table thead {
+  display: table-header-group;
+}
+
+/* Direct Browser Ctrl+P Fallback Styling */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .top-banner,
+  .sub-banner,
+  .app-header,
+  .home-view,
+  .editor-pane,
+  .preview-toolbar,
+  .mobile-bottom-bar,
+  .modal-backdrop,
+  .toast-container {
+    display: none !important;
+  }
+
+  .workspace-view,
+  .preview-pane,
+  .preview-stage {
+    display: block !important;
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .preview-scale-wrapper {
+    transform: none !important;
+  }
+
+  .a4-pages-stack {
+    gap: 0 !important;
+  }
+
+  .a4-sheet {
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .a4-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}

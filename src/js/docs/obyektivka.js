@@ -3,7 +3,7 @@ import { icons } from '../icons.js';
 import { t } from '../i18n.js';
 import { adaptText, formatBirthDateShort } from '../transliterate.js';
 import { renderPhotoFieldHtml, bindPhotoFieldEvents } from '../photoCropper.js';
-import { showToast } from '../main.js';
+import { showToast } from '../uiHelpers.js';
 
 // Remember open accordion sections across re-renders
 const openWizardSteps = new Set(['step1', 'step4']);

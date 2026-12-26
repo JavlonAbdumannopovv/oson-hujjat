@@ -1,7 +1,7 @@
 // Interactive 3x4 Photo Cropper & ~40-60KB JPEG Compressor
 // Protects localStorage 5MB quota while ensuring crisp 600x800px print quality.
 
-import { openModal, closeModal, showToast } from './main.js';
+import { openModal, closeModal, showToast } from './uiHelpers.js';
 
 const OUT_W = 600;
 const OUT_H = 800; // Exact 3:4 aspect ratio
