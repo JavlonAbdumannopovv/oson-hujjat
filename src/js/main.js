@@ -6,6 +6,8 @@ import { detectScript, convertObjectScript, adaptText } from './transliterate.js
 import { renderPhotoFieldHtml, bindPhotoFieldEvents } from './photoCropper.js';
 import { renderArizaForm, renderArizaPreviewHtml } from './docs/ariza.js';
 import { renderObyektivkaForm, renderObyektivkaPreviewHtml } from './docs/obyektivka.js';
+import { renderTarjimaiHolForm, renderTarjimaiHolPreviewHtml } from './docs/tarjimaiHol.js';
+import { renderResumeForm, renderResumePreviewHtml } from './docs/resume.js';
 
 function getDocCards(lang) {
   const tr = t(lang);
@@ -227,30 +229,10 @@ function renderWorkspaceShell() {
     renderArizaForm(formRoot, store);
   } else if (activeDoc === 'obyektivka') {
     renderObyektivkaForm(formRoot, store);
-  } else {
-    formRoot.innerHTML = `
-      <div class="form-section">
-        <div class="form-section-body">
-          <div class="field-grid">
-            <div class="field field-full">
-              <label for="quickFullName">F.I.Sh.</label>
-              <input id="quickFullName" class="input" type="text" placeholder="Karimov Jasur Anvar o'g'li" value="${escapeHtml(store.state.profile.fullName)}" />
-            </div>
-            <div class="field field-full">
-              ${renderPhotoFieldHtml(store.state.profile.photoDataUrl, lang)}
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    formRoot.querySelector('#quickFullName')?.addEventListener('input', (e) => {
-      store.update((s) => {
-        s.profile.fullName = e.target.value;
-      }, 'preview');
-    });
-
-    bindPhotoFieldEvents(formRoot, store);
+  } else if (activeDoc === 'tarjimai_hol') {
+    renderTarjimaiHolForm(formRoot, store);
+  } else if (activeDoc === 'resume') {
+    renderResumeForm(formRoot, store);
   }
 
   renderPreviewOnly();
@@ -260,25 +242,22 @@ function renderWorkspaceShell() {
 function renderPreviewOnly() {
   const activeDoc = store.state.ui.activeDoc;
   if (!activeDoc) return;
+
+  // Toggle Word (.docx) button visibility per export matrix (Modern 2-col resume -> PDF only)
+  const docxBtn = document.getElementById('downloadDocxBtn');
+  const hideDocx = activeDoc === 'resume' && store.state.resume.templateId === 'modern';
+  if (docxBtn) docxBtn.classList.toggle('hidden', hideDocx);
+
   const a4Root = document.getElementById('a4PreviewContainer');
   if (activeDoc === 'ariza') {
     a4Root.innerHTML = renderArizaPreviewHtml(store.state);
-    return;
-  }
-  if (activeDoc === 'obyektivka') {
+  } else if (activeDoc === 'obyektivka') {
     a4Root.innerHTML = renderObyektivkaPreviewHtml(store.state);
-    return;
+  } else if (activeDoc === 'tarjimai_hol') {
+    a4Root.innerHTML = renderTarjimaiHolPreviewHtml(store.state);
+  } else if (activeDoc === 'resume') {
+    a4Root.innerHTML = renderResumePreviewHtml(store.state);
   }
-  const lang = store.state.ui.lang;
-  const cards = getDocCards(lang);
-  const meta = cards.find((d) => d.id === activeDoc) || cards[0];
-  const displayName = adaptText(store.state.profile.fullName || 'Karimov Jasur Anvar o‘g‘li', lang);
-  a4Root.innerHTML = `
-    <div class="a4-sheet">
-      <div class="ariza-title">${escapeHtml(meta.title)}</div>
-      <p class="ariza-body">${escapeHtml(displayName)}</p>
-    </div>
-  `;
 }
 
 export function selectDocument(docId) {
