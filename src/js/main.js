@@ -4,6 +4,7 @@ import { store, getSavedTheme, saveTheme } from './store.js';
 import { t } from './i18n.js';
 import { detectScript, convertObjectScript, adaptText } from './transliterate.js';
 import { renderPhotoFieldHtml, bindPhotoFieldEvents } from './photoCropper.js';
+import { renderArizaForm, renderArizaPreviewHtml } from './docs/ariza.js';
 
 function getDocCards(lang) {
   const tr = t(lang);
@@ -221,29 +222,33 @@ function renderWorkspaceShell() {
   document.getElementById('editorDocSubtitle').textContent = meta.badge;
 
   const formRoot = document.getElementById('editorFormContainer');
-  formRoot.innerHTML = `
-    <div class="form-section">
-      <div class="form-section-body">
-        <div class="field-grid">
-          <div class="field field-full">
-            <label for="quickFullName">F.I.Sh.</label>
-            <input id="quickFullName" class="input" type="text" placeholder="Karimov Jasur Anvar o'g'li" value="${escapeHtml(store.state.profile.fullName)}" />
-          </div>
-          <div class="field field-full">
-            ${renderPhotoFieldHtml(store.state.profile.photoDataUrl, lang)}
+  if (activeDoc === 'ariza') {
+    renderArizaForm(formRoot, store);
+  } else {
+    formRoot.innerHTML = `
+      <div class="form-section">
+        <div class="form-section-body">
+          <div class="field-grid">
+            <div class="field field-full">
+              <label for="quickFullName">F.I.Sh.</label>
+              <input id="quickFullName" class="input" type="text" placeholder="Karimov Jasur Anvar o'g'li" value="${escapeHtml(store.state.profile.fullName)}" />
+            </div>
+            <div class="field field-full">
+              ${renderPhotoFieldHtml(store.state.profile.photoDataUrl, lang)}
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  `;
+    `;
 
-  formRoot.querySelector('#quickFullName')?.addEventListener('input', (e) => {
-    store.update((s) => {
-      s.profile.fullName = e.target.value;
-    }, 'preview');
-  });
+    formRoot.querySelector('#quickFullName')?.addEventListener('input', (e) => {
+      store.update((s) => {
+        s.profile.fullName = e.target.value;
+      }, 'preview');
+    });
 
-  bindPhotoFieldEvents(formRoot, store);
+    bindPhotoFieldEvents(formRoot, store);
+  }
 
   renderPreviewOnly();
   applyZoom(store.state.ui.zoom);
@@ -252,10 +257,14 @@ function renderWorkspaceShell() {
 function renderPreviewOnly() {
   const activeDoc = store.state.ui.activeDoc;
   if (!activeDoc) return;
+  const a4Root = document.getElementById('a4PreviewContainer');
+  if (activeDoc === 'ariza') {
+    a4Root.innerHTML = renderArizaPreviewHtml(store.state);
+    return;
+  }
   const lang = store.state.ui.lang;
   const cards = getDocCards(lang);
   const meta = cards.find((d) => d.id === activeDoc) || cards[0];
-  const a4Root = document.getElementById('a4PreviewContainer');
   const displayName = adaptText(store.state.profile.fullName || 'Karimov Jasur Anvar o‘g‘li', lang);
   a4Root.innerHTML = `
     <div class="a4-sheet">
