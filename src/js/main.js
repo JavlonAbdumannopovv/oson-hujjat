@@ -1,42 +1,47 @@
 import { icons } from './icons.js';
 import { isTelegramWebView, escapeHtml } from './env.js';
 import { store, getSavedTheme, saveTheme } from './store.js';
+import { t } from './i18n.js';
+import { detectScript, convertObjectScript, adaptText } from './transliterate.js';
+import { renderPhotoFieldHtml, bindPhotoFieldEvents } from './photoCropper.js';
 
-// Stage 1 Bootstrap Controller (extended cleanly in Stages 2–6)
-const DOC_CARDS = [
-  {
-    id: 'ariza',
-    icon: icons.fileText,
-    badge: '30 soniyada • 7 shablon',
-    title: 'Ariza',
-    desc: "Ishga kirish, mehnat ta'tili, o'z hisobidan ta'til, ishdan bo'shash, moddiy yordam va erkin arizalar.",
-    formats: 'PDF (.pdf) • Word (.docx)'
-  },
-  {
-    id: 'obyektivka',
-    icon: icons.userCheck,
-    badge: 'Davlat standarti',
-    title: "Obyektivka (Ma'lumotnoma)",
-    desc: "Kadrlar bo'limi talab qiladigan rasmiy ma'lumotnoma: 3x4 rasm, mehnat faoliyati va yaqin qarindoshlar jadvali.",
-    formats: 'PDF (.pdf) • Word (.docx)'
-  },
-  {
-    id: 'tarjimai_hol',
-    icon: icons.bookOpen,
-    badge: 'Avto-matn • 2 shablon',
-    title: 'Tarjimai hol',
-    desc: "Kiritilgan ma'lumotlaringiz asosida o'zi rasmiy-adabiy tilda yig'ib beriladigan standart va batafsil tarjimai hol.",
-    formats: 'PDF (.pdf) • Word (.docx)'
-  },
-  {
-    id: 'resume',
-    icon: icons.briefcase,
-    badge: 'Monochrome • 3 shablon',
-    title: 'Resume (CV)',
-    desc: 'Klassik korporativ, ikki ustunli zamonaviy va IT/xalqaro kompaniyalar uchun ATS-friendly minimalist rezyume.',
-    formats: 'PDF (.pdf) • Word (.docx)'
-  }
-];
+function getDocCards(lang) {
+  const tr = t(lang);
+  return [
+    {
+      id: 'ariza',
+      icon: icons.fileText,
+      badge: tr.cards.arizaBadge,
+      title: tr.cards.arizaTitle,
+      desc: tr.cards.arizaDesc,
+      formats: 'PDF (.pdf) • Word (.docx)'
+    },
+    {
+      id: 'obyektivka',
+      icon: icons.userCheck,
+      badge: tr.cards.obyBadge,
+      title: tr.cards.obyTitle,
+      desc: tr.cards.obyDesc,
+      formats: 'PDF (.pdf) • Word (.docx)'
+    },
+    {
+      id: 'tarjimai_hol',
+      icon: icons.bookOpen,
+      badge: tr.cards.thBadge,
+      title: tr.cards.thTitle,
+      desc: tr.cards.thDesc,
+      formats: 'PDF (.pdf) • Word (.docx)'
+    },
+    {
+      id: 'resume',
+      icon: icons.briefcase,
+      badge: tr.cards.resBadge,
+      title: tr.cards.resTitle,
+      desc: tr.cards.resDesc,
+      formats: 'PDF (.pdf) • Word (.docx)'
+    }
+  ];
+}
 
 export function showToast(message) {
   const container = document.getElementById('toastContainer');
@@ -70,7 +75,18 @@ function applyTheme(theme) {
 
 function renderHeaderAndBanners() {
   const state = store.state;
+  const lang = state.ui.lang;
+  const tr = t(lang);
   const mode = store.getPrivacyMode();
+
+  // Hero & Home static strings
+  document.getElementById('heroBadge').textContent = tr.appTagline;
+  document.getElementById('heroTitle').textContent = tr.heroTitle;
+  document.getElementById('heroSubtitle').textContent = tr.heroSubtitle;
+  document.getElementById('homePrivacyNote').textContent = tr.privacyNote;
+  document.getElementById('homeDemoBtn').textContent = tr.demoBtn;
+  document.getElementById('homeProgressBtn').textContent = tr.progressBtn;
+  document.getElementById('autosaveStatus').textContent = tr.saved;
 
   // Privacy button & shared PC banner
   const privacyBtn = document.getElementById('privacyModeBtn');
@@ -81,31 +97,32 @@ function renderHeaderAndBanners() {
   if (mode === 'shared') {
     privacyBtn.classList.add('privacy-shared');
     privacyIcon.innerHTML = icons.shieldAlert;
-    privacyLabel.textContent = 'Begona kompyuter';
+    privacyLabel.textContent = tr.sharedComputer;
     sharedBanner.classList.remove('hidden');
-    document.getElementById('sharedPcBannerText').textContent =
-      "Begona kompyuter rejimi yoqilgan: barcha ma'lumotlar faqat vaqtinchalik xotirada va oyna yopilishi bilan 100% o'chadi.";
-    document.getElementById('quickWipeBtn').textContent = 'Hozir tozalash';
+    document.getElementById('sharedPcBannerText').textContent = tr.sharedBanner;
+    document.getElementById('quickWipeBtn').textContent = tr.wipeNow;
   } else {
     privacyBtn.classList.remove('privacy-shared');
     privacyIcon.innerHTML = icons.shield;
-    privacyLabel.textContent = 'Shaxsiy qurilma';
+    privacyLabel.textContent = tr.personalDevice;
     sharedBanner.classList.add('hidden');
   }
 
-  // Active doc tabs
+  // Active doc tabs + localized labels
   document.querySelectorAll('.doc-tab').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.doc === state.ui.activeDoc);
+    const docKey = btn.dataset.doc;
+    if (tr.tabs[docKey]) btn.textContent = tr.tabs[docKey];
+    btn.classList.toggle('active', docKey === state.ui.activeDoc);
   });
 
   // Active language buttons
   document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.lang === state.ui.lang);
+    btn.classList.toggle('active', btn.dataset.lang === lang);
   });
 
   // Russian notice banner
   const ruBanner = document.getElementById('ruNoticeBanner');
-  if (state.ui.lang === 'ru') {
+  if (lang === 'ru') {
     ruBanner.classList.remove('hidden');
     document.getElementById('ruNoticeText').textContent =
       'Внимание: шаблоны и заголовки переведены на русский язык. Чтобы документ вышел полностью на русском, заполняйте поля на русском языке.';
@@ -115,28 +132,30 @@ function renderHeaderAndBanners() {
 
   // Dropdown labels
   document.getElementById('toolsIcon').innerHTML = icons.sliders;
-  document.getElementById('fillDemoBtn').textContent = 'Namuna bilan to‘ldirish (Demo)';
-  document.getElementById('convertLatCyrlBtn').textContent = 'Matnlarni Lotin ↔ Kirill o‘girish';
-  document.getElementById('exportJsonBtn').textContent = 'Zaxira nusxa yuklash (.json)';
-  document.getElementById('importJsonBtn').textContent = 'Zaxira fayldan tiklash (.json)';
-  document.getElementById('openProgressLink').textContent = 'Loyiha jarayoni (progress.html)';
-  document.getElementById('clearAllBtn').textContent = 'Barcha ma’lumotlarni o‘chirish';
+  document.getElementById('toolsLabel').textContent = tr.toolsLabel;
+  document.getElementById('fillDemoBtn').textContent = tr.fillDemo;
+  document.getElementById('convertLatCyrlBtn').textContent = tr.convertScript;
+  document.getElementById('exportJsonBtn').textContent = tr.exportJson;
+  document.getElementById('importJsonBtn').textContent = tr.importJson;
+  document.getElementById('openProgressLink').textContent = tr.progressBtn;
+  document.getElementById('clearAllBtn').textContent = tr.clearAll;
 
   // Export & mobile buttons
   document.getElementById('docxBtnIcon').innerHTML = icons.download;
   document.getElementById('pdfBtnIcon').innerHTML = icons.download;
-  document.getElementById('closeMobilePreviewBtn').innerHTML = `${icons.arrowLeft} <span>Formaga qaytish</span>`;
-  document.getElementById('openMobilePreviewBtn').innerHTML = `${icons.eye} <span>Ko‘rish (A4)</span>`;
-  document.getElementById('mobileQuickExportBtn').innerHTML = `${icons.download} <span>Yuklab olish</span>`;
-  document.getElementById('homeDemoBtn').textContent = 'Namuna ma’lumot bilan ko‘rish';
-  document.getElementById('homePrivacyNote').textContent =
-    "Maxfiylik kafolati: kiritilgan barcha ma'lumotlar faqat sizning qurilmangizda saqlanadi va hech qanday serverga yuborilmaydi.";
+  document.getElementById('closeMobilePreviewBtn').innerHTML = `${icons.arrowLeft} <span>${escapeHtml(tr.backToForm)}</span>`;
+  document.getElementById('openMobilePreviewBtn').innerHTML = `${icons.eye} <span>${escapeHtml(tr.previewA4)}</span>`;
+  document.getElementById('mobileQuickExportBtn').innerHTML = `${icons.download} <span>${escapeHtml(tr.download)}</span>`;
 }
 
 function renderHomeCards() {
+  const lang = store.state.ui.lang;
+  const tr = t(lang);
+  const cards = getDocCards(lang);
   const grid = document.getElementById('homeCardsGrid');
-  grid.innerHTML = DOC_CARDS.map(
-    (c) => `
+  grid.innerHTML = cards
+    .map(
+      (c) => `
     <button type="button" class="doc-card" data-select-doc="${c.id}">
       <div>
         <div class="doc-card-top">
@@ -150,11 +169,12 @@ function renderHomeCards() {
       </div>
       <div class="doc-card-formats">
         <span>${escapeHtml(c.formats)}</span>
-        <span>Tanlash &rarr;</span>
+        <span>${escapeHtml(tr.selectArrow)}</span>
       </div>
     </button>
   `
-  ).join('');
+    )
+    .join('');
 
   grid.querySelectorAll('[data-select-doc]').forEach((card) => {
     card.addEventListener('click', () => {
@@ -182,6 +202,7 @@ function autoFitPreview() {
 
 function renderWorkspaceShell() {
   const activeDoc = store.state.ui.activeDoc;
+  const lang = store.state.ui.lang;
   const homeView = document.getElementById('homeView');
   const workspaceView = document.getElementById('workspaceView');
 
@@ -194,19 +215,23 @@ function renderWorkspaceShell() {
   homeView.classList.add('hidden');
   workspaceView.classList.remove('hidden');
 
-  const meta = DOC_CARDS.find((d) => d.id === activeDoc) || DOC_CARDS[0];
+  const cards = getDocCards(lang);
+  const meta = cards.find((d) => d.id === activeDoc) || cards[0];
   document.getElementById('editorDocTitle').textContent = meta.title;
   document.getElementById('editorDocSubtitle').textContent = meta.badge;
 
   const formRoot = document.getElementById('editorFormContainer');
-  const a4Root = document.getElementById('a4PreviewContainer');
-
   formRoot.innerHTML = `
     <div class="form-section">
       <div class="form-section-body">
-        <div class="field">
-          <label for="quickFullName">F.I.Sh. (Yagona profil)</label>
-          <input id="quickFullName" class="input" type="text" placeholder="Masalan: Karimov Jasur Anvar o'g'li" value="${escapeHtml(store.state.profile.fullName)}" />
+        <div class="field-grid">
+          <div class="field field-full">
+            <label for="quickFullName">F.I.Sh.</label>
+            <input id="quickFullName" class="input" type="text" placeholder="Karimov Jasur Anvar o'g'li" value="${escapeHtml(store.state.profile.fullName)}" />
+          </div>
+          <div class="field field-full">
+            ${renderPhotoFieldHtml(store.state.profile.photoDataUrl, lang)}
+          </div>
         </div>
       </div>
     </div>
@@ -218,6 +243,8 @@ function renderWorkspaceShell() {
     }, 'preview');
   });
 
+  bindPhotoFieldEvents(formRoot, store);
+
   renderPreviewOnly();
   applyZoom(store.state.ui.zoom);
 }
@@ -225,12 +252,15 @@ function renderWorkspaceShell() {
 function renderPreviewOnly() {
   const activeDoc = store.state.ui.activeDoc;
   if (!activeDoc) return;
-  const meta = DOC_CARDS.find((d) => d.id === activeDoc) || DOC_CARDS[0];
+  const lang = store.state.ui.lang;
+  const cards = getDocCards(lang);
+  const meta = cards.find((d) => d.id === activeDoc) || cards[0];
   const a4Root = document.getElementById('a4PreviewContainer');
+  const displayName = adaptText(store.state.profile.fullName || 'Karimov Jasur Anvar o‘g‘li', lang);
   a4Root.innerHTML = `
     <div class="a4-sheet">
       <div class="ariza-title">${escapeHtml(meta.title)}</div>
-      <p class="ariza-body">${escapeHtml(store.state.profile.fullName || 'Ma’lumotlarni chap paneldan kiriting...')}</p>
+      <p class="ariza-body">${escapeHtml(displayName)}</p>
     </div>
   `;
 }
@@ -245,7 +275,6 @@ export function selectDocument(docId) {
 }
 
 function initEvents() {
-  // Telegram WebView check
   if (isTelegramWebView()) {
     document.getElementById('tgBanner').classList.remove('hidden');
   }
@@ -253,13 +282,11 @@ function initEvents() {
     document.getElementById('tgBanner').classList.add('hidden');
   });
 
-  // Brand -> Home
   document.getElementById('brandHomeBtn').addEventListener('click', () => {
     document.getElementById('previewPane').classList.remove('mobile-open');
     selectDocument(null);
   });
 
-  // Header & mobile doc tabs
   document.querySelectorAll('.doc-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       document.getElementById('previewPane').classList.remove('mobile-open');
@@ -267,13 +294,11 @@ function initEvents() {
     });
   });
 
-  // Theme toggle
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme');
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
 
-  // Privacy mode switch
   document.getElementById('privacyModeBtn').addEventListener('click', () => {
     const next = store.getPrivacyMode() === 'personal' ? 'shared' : 'personal';
     store.setPrivacyMode(next);
@@ -289,7 +314,6 @@ function initEvents() {
     showToast("Barcha ma'lumotlar tozalandi");
   });
 
-  // Language switcher
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       store.update((s) => {
@@ -298,7 +322,6 @@ function initEvents() {
     });
   });
 
-  // Dropdown menu
   const toolsBtn = document.getElementById('toolsMenuBtn');
   const toolsMenu = document.getElementById('toolsMenu');
   toolsBtn.addEventListener('click', (e) => {
@@ -309,7 +332,6 @@ function initEvents() {
     toolsMenu.classList.add('hidden');
   });
 
-  // Demo fill
   const handleDemo = () => {
     store.loadDemo();
     if (!store.state.ui.activeDoc) {
@@ -320,7 +342,21 @@ function initEvents() {
   document.getElementById('fillDemoBtn').addEventListener('click', handleDemo);
   document.getElementById('homeDemoBtn').addEventListener('click', handleDemo);
 
-  // JSON Export
+  // Convert stored text between Latin and Cyrillic permanently
+  document.getElementById('convertLatCyrlBtn').addEventListener('click', () => {
+    const sample = store.state.profile.fullName || store.state.profile.birthPlace || store.state.ariza.orgAndLeader;
+    const currentScript = detectScript(sample);
+    const targetScript = currentScript === 'cyrl' ? 'latn' : 'cyrl';
+    store.update((s) => {
+      convertObjectScript(s.profile, targetScript);
+      convertObjectScript(s.ariza, targetScript);
+      convertObjectScript(s.tarjimaiHol, targetScript);
+      convertObjectScript(s.resume, targetScript);
+      s.ui.lang = targetScript === 'cyrl' ? 'uz-cyrl' : 'uz-latn';
+    }, 'full');
+    showToast(targetScript === 'cyrl' ? 'Matnlar Kirill yozuviga o‘girildi' : 'Matnlar Lotin yozuviga o‘girildi');
+  });
+
   document.getElementById('exportJsonBtn').addEventListener('click', () => {
     const blob = new Blob([store.exportJsonString()], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -334,7 +370,6 @@ function initEvents() {
     showToast('Zaxira fayli (.json) yuklab olindi');
   });
 
-  // JSON Import
   const importInput = document.getElementById('importJsonInput');
   document.getElementById('importJsonBtn').addEventListener('click', () => {
     importInput.click();
@@ -353,7 +388,6 @@ function initEvents() {
     }
   });
 
-  // Clear All confirm modal
   document.getElementById('clearAllBtn').addEventListener('click', () => {
     openModal({
       title: "Barcha ma'lumotlarni tozalash",
@@ -371,18 +405,15 @@ function initEvents() {
     });
   });
 
-  // Modal close
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
   document.getElementById('modalBackdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modalBackdrop') closeModal();
   });
 
-  // Zoom buttons
   document.getElementById('zoomInBtn').addEventListener('click', () => applyZoom(store.state.ui.zoom + 0.1));
   document.getElementById('zoomOutBtn').addEventListener('click', () => applyZoom(store.state.ui.zoom - 0.1));
   document.getElementById('zoomFitBtn').addEventListener('click', autoFitPreview);
 
-  // Mobile preview open/close
   document.getElementById('openMobilePreviewBtn').addEventListener('click', () => {
     document.getElementById('previewPane').classList.add('mobile-open');
     setTimeout(autoFitPreview, 40);
@@ -391,9 +422,9 @@ function initEvents() {
     document.getElementById('previewPane').classList.remove('mobile-open');
   });
 
-  // Store reactivity
   store.subscribe((_state, reason) => {
     renderHeaderAndBanners();
+    renderHomeCards();
     if (reason === 'preview') {
       renderPreviewOnly();
     } else {
@@ -402,7 +433,6 @@ function initEvents() {
   });
 }
 
-// Initialize App
 applyTheme(getSavedTheme());
 renderHeaderAndBanners();
 renderHomeCards();
