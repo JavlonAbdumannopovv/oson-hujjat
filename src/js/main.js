@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { detectScript, convertObjectScript, adaptText } from './transliterate.js';
 import { renderPhotoFieldHtml, bindPhotoFieldEvents } from './photoCropper.js';
 import { renderArizaForm, renderArizaPreviewHtml } from './docs/ariza.js';
+import { renderObyektivkaForm, renderObyektivkaPreviewHtml } from './docs/obyektivka.js';
 
 function getDocCards(lang) {
   const tr = t(lang);
@@ -224,6 +225,8 @@ function renderWorkspaceShell() {
   const formRoot = document.getElementById('editorFormContainer');
   if (activeDoc === 'ariza') {
     renderArizaForm(formRoot, store);
+  } else if (activeDoc === 'obyektivka') {
+    renderObyektivkaForm(formRoot, store);
   } else {
     formRoot.innerHTML = `
       <div class="form-section">
@@ -260,6 +263,10 @@ function renderPreviewOnly() {
   const a4Root = document.getElementById('a4PreviewContainer');
   if (activeDoc === 'ariza') {
     a4Root.innerHTML = renderArizaPreviewHtml(store.state);
+    return;
+  }
+  if (activeDoc === 'obyektivka') {
+    a4Root.innerHTML = renderObyektivkaPreviewHtml(store.state);
     return;
   }
   const lang = store.state.ui.lang;
