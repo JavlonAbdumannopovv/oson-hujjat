@@ -8,6 +8,7 @@ import { renderArizaForm, renderArizaPreviewHtml } from './docs/ariza.js';
 import { renderObyektivkaForm, renderObyektivkaPreviewHtml } from './docs/obyektivka.js';
 import { renderTarjimaiHolForm, renderTarjimaiHolPreviewHtml } from './docs/tarjimaiHol.js';
 import { renderResumeForm, renderResumePreviewHtml } from './docs/resume.js';
+import { exportDocument } from './export/exportManager.js';
 
 function getDocCards(lang) {
   const tr = t(lang);
@@ -415,6 +416,45 @@ function initEvents() {
   });
   document.getElementById('closeMobilePreviewBtn').addEventListener('click', () => {
     document.getElementById('previewPane').classList.remove('mobile-open');
+  });
+
+  // Export buttons (Desktop + Mobile quick export modal)
+  document.getElementById('downloadDocxBtn').addEventListener('click', (e) => {
+    exportDocument('docx', store, e.currentTarget);
+  });
+  document.getElementById('downloadPdfBtn').addEventListener('click', (e) => {
+    exportDocument('pdf', store, e.currentTarget);
+  });
+  document.getElementById('mobileQuickExportBtn').addEventListener('click', () => {
+    const isModernResume =
+      store.state.ui.activeDoc === 'resume' && store.state.resume.templateId === 'modern';
+    openModal({
+      title: 'Yuklab olish formatini tanlang',
+      bodyHtml: `
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" class="btn btn-primary" id="modalExportPdfBtn" style="height: 42px;">
+            PDF (.pdf) yuklab olish
+          </button>
+          ${
+            !isModernResume
+              ? `<button type="button" class="btn btn-secondary" id="modalExportDocxBtn" style="height: 42px;">
+                  Word (.docx) yuklab olish
+                </button>`
+              : ''
+          }
+        </div>
+      `,
+      footerHtml: `<button type="button" class="btn btn-ghost" id="modalExportCancelBtn">Yopish</button>`
+    });
+    document.getElementById('modalExportCancelBtn')?.addEventListener('click', closeModal);
+    document.getElementById('modalExportPdfBtn')?.addEventListener('click', (e) => {
+      closeModal();
+      exportDocument('pdf', store, e.currentTarget);
+    });
+    document.getElementById('modalExportDocxBtn')?.addEventListener('click', (e) => {
+      closeModal();
+      exportDocument('docx', store, e.currentTarget);
+    });
   });
 
   store.subscribe((_state, reason) => {
