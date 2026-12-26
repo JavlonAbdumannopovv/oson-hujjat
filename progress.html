@@ -603,14 +603,14 @@
     // LOYIHA HOLATI MA'LUMOTLARI (Har bosqichda shu blok yangilanadi)
     // =========================================================================
     const PROJECT_PROGRESS = {
-      lastUpdated: "2026-12-26 16:25",
-      currentStage: "1-bosqichga tayyor",
+      lastUpdated: "2026-12-26 16:38",
+      currentStage: "2-bosqich (Til va Rasm)",
       steps: [
         {
           id: "0",
           title: "Tahlil, Tanqidiy ko'rik, TZ v2.1 va Dizayn kelishuvi",
           status: "done", // "done" | "active" | "pending"
-          defaultOpen: true,
+          defaultOpen: false,
           tasks: [
             { text: "Talablarni yig'ish va boshlang'ich TZ tuzish", done: true },
             { text: "TZni qattiq tanqidiy tahlil qilish (xavflar va yechimlar)", done: true },
@@ -621,13 +621,13 @@
         {
           id: "1",
           title: "Loyiha karkasi, Monochrome UI/UX va Maxfiylik tizimi",
-          status: "pending",
-          defaultOpen: false,
+          status: "done",
+          defaultOpen: true,
           tasks: [
-            { text: "Vite + Vanilla HTML/CSS/JS modulli strukturasini ko'tarish", done: false },
-            { text: "Monochrome Dark & Light tema va asosiy sahifa ('Avval hujjatni tanla')", done: false },
-            { text: "Desktop (2 ustun) va Mobil (pastki panel + Wizard) maketi", done: false },
-            { text: "'Shaxsiy / Begona kompyuter' rejimi, JSON zaxira va Telegram WebView aniqlagichi", done: false }
+            { text: "Vite + Vanilla HTML/CSS/JS modulli strukturasini ko'tarish", done: true },
+            { text: "Monochrome Dark & Light tema va asosiy sahifa ('Avval hujjatni tanla')", done: true },
+            { text: "Desktop (2 ustun) va Mobil (pastki panel + Wizard) maketi", done: true },
+            { text: "'Shaxsiy / Begona kompyuter' rejimi, JSON zaxira va Telegram WebView aniqlagichi", done: true }
           ]
         },
         {

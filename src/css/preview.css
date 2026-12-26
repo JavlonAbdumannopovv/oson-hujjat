@@ -1,0 +1,370 @@
+/* ==========================================================================
+   TRUE A4 WHITE PAPER PREVIEW (STAYS PAPER-WHITE IN BOTH DARK & LIGHT THEMES)
+   A4 Dimensions at 96 DPI: 794px x 1123px (210mm x 297mm)
+   Official HR Filing Margin: 30mm (113px) left, 15mm (57px) right, 20mm (76px) top/bottom
+   ========================================================================== */
+
+.a4-pages-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.a4-sheet {
+  width: 794px;
+  min-height: 1123px;
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: var(--paper-shadow);
+  position: relative;
+  padding: 76px 57px 76px 113px; /* 20mm top, 15mm right, 20mm bottom, 30mm left (deloga tikish) */
+  font-family: var(--font-serif);
+  font-size: 14pt;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.a4-sheet.resume-sheet {
+  padding: 56px 56px;
+  font-family: var(--font-ui);
+  font-size: 10pt;
+  line-height: 1.45;
+  color: #09090b;
+}
+
+.a4-sheet.resume-sheet.resume-modern-sheet {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+}
+
+/* Official Ariza Styling */
+.ariza-header-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 36px;
+}
+
+.ariza-addressee-box {
+  width: 52%;
+  font-size: 14pt;
+  line-height: 1.38;
+  text-align: left;
+}
+
+.ariza-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14pt;
+  letter-spacing: 0.04em;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+
+.ariza-body {
+  text-align: justify;
+  text-indent: 1.25cm;
+  font-size: 14pt;
+  line-height: 1.5;
+  margin-bottom: 38px;
+  white-space: pre-line;
+}
+
+.ariza-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  font-size: 14pt;
+  margin-top: 28px;
+}
+
+/* Official Obyektivka (Ma'lumotnoma) Styling */
+.oby-sheet {
+  font-size: 11.5pt;
+  line-height: 1.32;
+  padding: 56px 54px 56px 96px;
+}
+
+.oby-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 118px;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+
+.oby-heading-center {
+  text-align: center;
+  padding-top: 4px;
+}
+
+.oby-doc-label {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.oby-fullname {
+  font-size: 13pt;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.oby-current-role {
+  font-size: 11pt;
+  text-align: left;
+  margin-top: 6px;
+}
+
+.oby-photo-frame {
+  width: 114px; /* ~3cm */
+  height: 152px; /* ~4cm */
+  border: 1px solid #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9pt;
+  color: #555555;
+  text-align: center;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.oby-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.oby-pairs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+
+.oby-field-block {
+  font-size: 11pt;
+}
+
+.oby-field-block strong {
+  display: block;
+  font-weight: 700;
+}
+
+.oby-field-full {
+  grid-column: 1 / -1;
+}
+
+.oby-work-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12pt;
+  text-transform: uppercase;
+  margin: 14px 0 10px;
+}
+
+.oby-work-row {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 10px;
+  margin-bottom: 5px;
+  font-size: 11pt;
+}
+
+.oby-relatives-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 11.5pt;
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+.oby-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  line-height: 1.28;
+}
+
+.oby-table th,
+.oby-table td {
+  border: 1px solid #000000;
+  padding: 6px 7px;
+  vertical-align: top;
+}
+
+.oby-table th {
+  font-weight: 700;
+  text-align: center;
+  background-color: #f8f8f8;
+}
+
+.oby-table td:first-child {
+  text-align: center;
+  font-weight: 700;
+  width: 14%;
+}
+
+/* Tarjimai Hol Styling */
+.th-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14pt;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.th-paragraph {
+  text-align: justify;
+  text-indent: 1.25cm;
+  font-size: 13.5pt;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+/* Monochrome Resume Styles (Classic, Modern 2-Col, Minimalist ATS) */
+.res-classic-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  border-bottom: 2px solid #09090b;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.res-name {
+  font-size: 20pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #09090b;
+  line-height: 1.15;
+}
+
+.res-role {
+  font-size: 11.5pt;
+  font-weight: 500;
+  color: #3f3f46;
+  margin-top: 4px;
+}
+
+.res-contacts-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 9.2pt;
+  color: #27272a;
+}
+
+.res-photo-sm {
+  width: 82px;
+  height: 106px;
+  border: 1px solid #d4d4d8;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.res-section {
+  margin-bottom: 15px;
+}
+
+.res-section-title {
+  font-size: 9.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #09090b;
+  border-bottom: 1px solid #d4d4d8;
+  padding-bottom: 4px;
+  margin-bottom: 9px;
+}
+
+.res-item {
+  margin-bottom: 9px;
+}
+
+.res-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 10pt;
+}
+
+.res-item-period {
+  font-size: 9pt;
+  color: #52525b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.res-item-sub {
+  font-size: 9.3pt;
+  color: #3f3f46;
+  margin-top: 1px;
+}
+
+.res-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.res-tag {
+  border: 1px solid #27272a;
+  padding: 2px 8px;
+  font-size: 8.8pt;
+  font-weight: 500;
+  border-radius: 3px;
+}
+
+/* Modern 2-Column Monochrome Sidebar */
+.res-sidebar {
+  background-color: #111113;
+  color: #fafafa;
+  padding: 40px 24px;
+  min-height: 1123px;
+}
+
+.res-sidebar-photo {
+  width: 110px;
+  height: 142px;
+  object-fit: cover;
+  border: 1px solid #3f3f46;
+  margin-bottom: 18px;
+}
+
+.res-sidebar-title {
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a1a1aa;
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 4px;
+  margin: 18px 0 9px;
+}
+
+.res-sidebar-list {
+  list-style: none;
+  font-size: 9pt;
+  line-height: 1.55;
+  color: #e4e4e7;
+}
+
+.res-sidebar-list li {
+  margin-bottom: 5px;
+  word-break: break-word;
+}
+
+.res-main-col {
+  padding: 42px 38px;
+  background-color: #ffffff;
+  color: #09090b;
+}

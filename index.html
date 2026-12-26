@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Obyektivka, Resume, Tarjimai hol va Arizalarni tez, bepul va maxfiy tayyorlash platformasi" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>OsonHujjat — Obyektivka, Resume, Tarjimai hol va Arizalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/css/variables.css" />
+  <link rel="stylesheet" href="/src/css/layout.css" />
+  <link rel="stylesheet" href="/src/css/components.css" />
+  <link rel="stylesheet" href="/src/css/preview.css" />
+</head>
+<body>
+  <!-- Telegram In-App Browser Warning Banner -->
+  <div id="tgBanner" class="top-banner hidden" role="status">
+    <div class="top-banner-inner">
+      <span class="top-banner-text" id="tgBannerText">
+        Telegram ichki brauzeridan kirdingiz. Fayl yuklab olishda cheklov bo'lsa, yuqoridagi <b>⋮</b> menyudan <b>Chrome / Safari</b>'da oching.
+      </span>
+      <button type="button" class="banner-close" id="tgBannerClose" aria-label="Yopish">&times;</button>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="header-left">
+        <button type="button" class="brand-btn" id="brandHomeBtn" title="Bosh sahifa">
+          <span class="brand-mark">OH</span>
+          <span class="brand-name">OsonHujjat</span>
+        </button>
+
+        <nav class="doc-tabs" id="docTabsNav" aria-label="Hujjat turlari">
+          <button type="button" class="doc-tab" data-doc="ariza">Ariza</button>
+          <button type="button" class="doc-tab" data-doc="obyektivka">Obyektivka</button>
+          <button type="button" class="doc-tab" data-doc="tarjimai_hol">Tarjimai hol</button>
+          <button type="button" class="doc-tab" data-doc="resume">Resume</button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <!-- Privacy Mode Switch (Personal vs Shared PC) -->
+        <button type="button" class="ctrl-btn privacy-toggle" id="privacyModeBtn" title="Xotira va maxfiylik rejimi">
+          <span class="ctrl-icon" id="privacyIcon"></span>
+          <span class="ctrl-label" id="privacyLabel">Shaxsiy qurilma</span>
+        </button>
+
+        <!-- Language Switcher -->
+        <div class="lang-group" role="group" aria-label="Til va alifbo">
+          <button type="button" class="lang-btn active" data-lang="uz-latn">O'z</button>
+          <button type="button" class="lang-btn" data-lang="uz-cyrl">Ўз</button>
+          <button type="button" class="lang-btn" data-lang="ru">Ру</button>
+        </div>
+
+        <!-- Tools Dropdown (Demo, Script Convert, JSON Backup/Restore, Reset) -->
+        <div class="dropdown" id="toolsDropdown">
+          <button type="button" class="ctrl-btn" id="toolsMenuBtn" aria-expanded="false" title="Ma'lumotlar boshqaruvi">
+            <span class="ctrl-icon" id="toolsIcon"></span>
+            <span class="ctrl-label" id="toolsLabel">Amallar</span>
+          </button>
+          <div class="dropdown-menu hidden" id="toolsMenu">
+            <button type="button" class="dropdown-item" id="fillDemoBtn"></button>
+            <button type="button" class="dropdown-item" id="convertLatCyrlBtn"></button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" id="exportJsonBtn"></button>
+            <button type="button" class="dropdown-item" id="importJsonBtn"></button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+            <div class="dropdown-divider"></div>
+            <a href="/progress.html" target="_blank" rel="noopener" class="dropdown-item" id="openProgressLink"></a>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item danger-item" id="clearAllBtn"></button>
+          </div>
+        </div>
+
+        <!-- Theme Switch -->
+        <button type="button" class="ctrl-btn icon-only" id="themeToggleBtn" aria-label="Dark / Light tema" title="Dark / Light">
+          <span class="ctrl-icon" id="themeIcon"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile scrollable doc tabs -->
+    <div class="mobile-doc-tabs" id="mobileDocTabs">
+      <button type="button" class="doc-tab" data-doc="ariza">Ariza</button>
+      <button type="button" class="doc-tab" data-doc="obyektivka">Obyektivka</button>
+      <button type="button" class="doc-tab" data-doc="tarjimai_hol">Tarjimai hol</button>
+      <button type="button" class="doc-tab" data-doc="resume">Resume</button>
+    </div>
+  </header>
+
+  <!-- Russian Language Notice Banner -->
+  <div id="ruNoticeBanner" class="sub-banner hidden">
+    <div class="sub-banner-inner" id="ruNoticeText"></div>
+  </div>
+
+  <!-- Shared Computer Active Banner -->
+  <div id="sharedPcBanner" class="sub-banner shared-active hidden">
+    <div class="sub-banner-inner">
+      <span id="sharedPcBannerText"></span>
+      <button type="button" class="mini-action-btn" id="quickWipeBtn"></button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: Home Selector ("Avval hujjatni tanla") -->
+  <main id="homeView" class="home-view">
+    <div class="home-container">
+      <div class="home-hero">
+        <span class="mono-pill" id="heroBadge">100% Bepul • Loginsiz • Maxfiy</span>
+        <h1 id="heroTitle">Qaysi hujjatni tayyorlaymiz?</h1>
+        <p id="heroSubtitle">Hujjat turini tanlang va faqat kerakli maydonlarni to'ldiring. Kiritgan ma'lumotlaringiz barcha hujjatlarga avtomatik moslashadi.</p>
+      </div>
+
+      <div class="doc-cards-grid" id="homeCardsGrid"></div>
+
+      <div class="home-footer-bar">
+        <div class="home-privacy-note" id="homePrivacyNote"></div>
+        <div class="home-quick-actions">
+          <button type="button" class="btn btn-secondary" id="homeDemoBtn"></button>
+          <a href="/progress.html" class="btn btn-ghost" id="homeProgressBtn">Loyiha jarayoni (Progress)</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: Split Workspace (Form Left + Live A4 Preview Right) -->
+  <div id="workspaceView" class="workspace-view hidden">
+    <!-- Left Column: Editor / Wizard Form -->
+    <section class="editor-pane" id="editorPane" aria-label="Ma'lumotlarni kiritish">
+      <div class="editor-header">
+        <div>
+          <h2 class="editor-title" id="editorDocTitle">Ariza</h2>
+          <p class="editor-subtitle" id="editorDocSubtitle"></p>
+        </div>
+        <div class="autosave-indicator" id="autosaveStatus">Saqlandi</div>
+      </div>
+
+      <div id="editorFormContainer" class="editor-body"></div>
+    </section>
+
+    <!-- Right Column: Live A4 Paper Preview & Export Toolbar -->
+    <section class="preview-pane" id="previewPane" aria-label="A4 Hujjat ko'rinishi">
+      <div class="preview-toolbar">
+        <div class="preview-toolbar-left">
+          <button type="button" class="btn btn-ghost mobile-only" id="closeMobilePreviewBtn"></button>
+          <div class="zoom-controls">
+            <button type="button" class="zoom-btn" id="zoomOutBtn" title="Kichraytirish">&minus;</button>
+            <span class="zoom-value" id="zoomValueText">85%</span>
+            <button type="button" class="zoom-btn" id="zoomInBtn" title="Kattalashtirish">+</button>
+            <button type="button" class="zoom-btn" id="zoomFitBtn" title="Moslashtirish">Auto</button>
+          </div>
+        </div>
+        <div class="preview-toolbar-right" id="exportButtonsGroup">
+          <button type="button" class="btn btn-secondary" id="downloadDocxBtn">
+            <span class="btn-icon" id="docxBtnIcon"></span>
+            <span id="docxBtnLabel">Word (.docx)</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="downloadPdfBtn">
+            <span class="btn-icon" id="pdfBtnIcon"></span>
+            <span id="pdfBtnLabel">PDF (.pdf)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="preview-scale-wrapper" id="previewScaleWrapper">
+          <div id="a4PreviewContainer" class="a4-pages-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Sticky Bottom Bar -->
+    <div class="mobile-bottom-bar" id="mobileBottomBar">
+      <button type="button" class="btn btn-secondary mobile-bar-btn" id="openMobilePreviewBtn"></button>
+      <button type="button" class="btn btn-primary mobile-bar-btn" id="mobileQuickExportBtn"></button>
+    </div>
+  </div>
+
+  <!-- Universal Modal Root (Photo Cropper / Post-Download Privacy Prompt / Export Choice) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Yopish">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/src/js/main.js"></script>
+</body>
+</html>
